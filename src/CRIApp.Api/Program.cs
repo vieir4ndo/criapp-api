@@ -105,8 +105,14 @@ if (app.Environment.IsDevelopment() || app.Environment.IsStaging())
         Authorization = []
     });
     
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwagger(options =>
+    {
+        options.RouteTemplate = "swagger/{documentName}/swagger.json";
+    });
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "CRIApp API v1");
+    });
 }
 
 app.UseHttpsRedirection();
