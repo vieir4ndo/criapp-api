@@ -37,7 +37,6 @@ builder.Services.AddOpenTelemetry()
         tracing
             .AddAspNetCoreInstrumentation()
             .AddHttpClientInstrumentation()
-            .AddEntityFrameworkCoreInstrumentation()
             .AddSource("Criapp");
         if (isProdOrStgEnv) tracing.AddAzureMonitorTraceExporter();
     })
@@ -47,7 +46,6 @@ builder.Services.AddOpenTelemetry()
             .AddAspNetCoreInstrumentation()
             .AddHttpClientInstrumentation()
             .AddRuntimeInstrumentation()
-            .AddProcessInstrumentation()
             .AddMeter("Criapp");
         if (isProdOrStgEnv) metrics.AddAzureMonitorMetricExporter();
     })
