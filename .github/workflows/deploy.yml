@@ -26,11 +26,27 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: ${{ env.DOTNET_SDK_VERSION }}
+
+      - name: Install SonarScanner
+        run: dotnet tool install --global dotnet-sonarscanner
+
+      - name: Begin Sonar analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          dotnet sonarscanner begin \
+            /k:"vieir4ndo_criapp-api" \
+            /o:"vieir4ndo" \
+            /d:sonar.token="$SONAR_TOKEN" \
+            /d:sonar.host.url="${{ secrets.SONAR_HOST_URL || 'https://sonarcloud.io' }}" \
+            /d:sonar.coverageReportPaths="./coverage/report/SonarQube.xml"
 
       - name: Restore dependencies
         run: dotnet restore
@@ -53,7 +69,7 @@ jobs:
 
       - name: Generate coverage report
         if: ${{ !startsWith(github.ref_name, 'hotfix/') }}
-        run: reportgenerator -reports:"./coverage/**/coverage.cobertura.xml" -targetdir:"./coverage/report" -reporttypes:"cobertura"
+        run: reportgenerator -reports:"./coverage/**/coverage.cobertura.xml" -targetdir:"./coverage/report" -reporttypes:"cobertura;SonarQube"
 
       - name: Validate coverage threshold
         if: ${{ !startsWith(github.ref_name, 'hotfix/') }}
@@ -67,6 +83,11 @@ jobs:
             exit 1
           fi
           echo "Coverage check passed: $PERCENTAGE% >= ${{ env.COVERAGE_THRESHOLD }}%"
+
+      - name: End Sonar analysis
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
 
       - name: Publish
         if: github.ref == 'refs/heads/main'
